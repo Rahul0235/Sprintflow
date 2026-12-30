@@ -1,16 +1,7 @@
-
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 import { authService } from "../services/authService";
-import {
-  setAccessToken,
-  setOrganizationId,
-} from "../services/api";
+import { setAccessToken, setOrganizationId } from "../services/api";
 
 const AuthContext = createContext(null);
 
@@ -27,6 +18,7 @@ export const AuthProvider = ({ children }) => {
       userId: data.userId,
       userName: data.userName,
       email: data.email,
+      platformRole: data.platformRole || "USER",
     });
 
     setOrganizations(data.organizations || []);
@@ -43,17 +35,14 @@ export const AuthProvider = ({ children }) => {
 
   const selectOrganization = async (organization) => {
     const result = await authService.selectOrganization(
-      organization.organizationId
+      organization.organizationId,
     );
 
     setOrganizationId(result.organizationId);
 
     setSelectedOrganization(result);
 
-    localStorage.setItem(
-      "sprintflow_organization",
-      result.organizationId
-    );
+    localStorage.setItem("sprintflow_organization", result.organizationId);
 
     return result;
   };
@@ -85,12 +74,12 @@ export const AuthProvider = ({ children }) => {
         setOrganizations(orgs);
 
         const savedOrganizationId = localStorage.getItem(
-          "sprintflow_organization"
+          "sprintflow_organization",
         );
 
         if (savedOrganizationId) {
           const organization = orgs.find(
-            (org) => org.organizationId === savedOrganizationId
+            (org) => org.organizationId === savedOrganizationId,
           );
 
           if (organization) {

@@ -5,5 +5,6 @@ import com.sprintflow.common.enums.OrganizationRole;
 public record OrganizationContext(
         String userId,
         String organizationId,
-        OrganizationRole role
+        OrganizationRole role,
+        boolean superAdmin
 ) {}
