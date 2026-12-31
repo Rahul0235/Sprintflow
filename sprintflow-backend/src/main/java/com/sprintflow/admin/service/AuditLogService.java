@@ -25,6 +25,12 @@ public class AuditLogService {
 
         var context = OrganizationContextRequired.get();
 
+        // Super Admin can view audit logs for the selected organization.
+        if (context.superAdmin()) {
+            return context.organizationId();
+        }
+
+        // Normal organization users must be ORG_ADMIN.
         if (context.role() != OrganizationRole.ORG_ADMIN) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
@@ -45,7 +51,8 @@ public class AuditLogService {
 
         if (page < 0) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Page cannot be negative"
+                    HttpStatus.BAD_REQUEST,
+                    "Page cannot be negative"
             );
         }
 
@@ -63,6 +70,7 @@ public class AuditLogService {
         );
 
         if (entityType != null && !entityType.isBlank()) {
+
             return activityLogRepository
                     .findAllByOrganization_IdAndEntityTypeOrderByCreatedAtDesc(
                             organizationId,
